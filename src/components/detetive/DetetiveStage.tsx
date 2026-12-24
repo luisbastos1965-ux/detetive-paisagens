@@ -213,9 +213,9 @@ export function DetetiveStage() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#EFECE4] text-[#1C2321]">
+    <div className="min-h-[100dvh] overflow-x-clip bg-[#EFECE4] text-[#1C2321]">
       <header className="border-b border-[#C8C1B1] bg-[#FAF8F3] print:hidden">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div>
             <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#4B534E]">
               <Compass className="h-3.5 w-3.5 text-[#1E5631]" />
@@ -226,26 +226,28 @@ export function DetetiveStage() {
             </h1>
           </div>
 
-          <p
-            className="ml-auto font-mono text-xs uppercase"
-            aria-label={`Credenciais: ${lives} de ${MAX_LIVES}`}
-          >
-            Credenciais{" "}
-            <span className="text-lg text-[#7A3F12]">
-              {"●".repeat(lives)}
-              {"○".repeat(MAX_LIVES - lives)}
-            </span>
-          </p>
-          {hasEnteredCase && (
-            <button
-              type="button"
-              onClick={() => setHasEnteredCase(false)}
-              className="inline-flex w-full items-center justify-center gap-1.5 border border-[#C8C1B1] bg-[#EFECE4] px-3 py-2 font-mono text-[11px] uppercase hover:border-[#1C2321] sm:w-auto"
+          <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
+            <p
+              className="font-mono text-xs uppercase"
+              aria-label={`Credenciais: ${lives} de ${MAX_LIVES}`}
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Trocar caso
-            </button>
-          )}
+              Credenciais{" "}
+              <span className="text-lg text-[#7A3F12]">
+                {"●".repeat(lives)}
+                {"○".repeat(MAX_LIVES - lives)}
+              </span>
+            </p>
+            {hasEnteredCase && (
+              <button
+                type="button"
+                onClick={() => setHasEnteredCase(false)}
+                className="inline-flex shrink-0 items-center gap-1.5 border border-[#C8C1B1] bg-[#EFECE4] px-3 py-2 font-mono text-[11px] uppercase hover:border-[#1C2321]"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Trocar caso
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
@@ -269,7 +271,7 @@ export function DetetiveStage() {
 
             <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
               <div
-                className="flex flex-wrap gap-1.5"
+                className="flex w-full flex-wrap gap-1.5 sm:w-auto"
                 role="group"
                 aria-label="Filtrar por dificuldade"
               >
@@ -279,7 +281,7 @@ export function DetetiveStage() {
                     type="button"
                     aria-pressed={level === l}
                     onClick={() => setLevel(l)}
-                    className={`border px-3 py-2 font-mono text-[11px] uppercase ${
+                    className={`flex-1 border px-3 py-2 font-mono text-[11px] uppercase sm:flex-initial ${
                       level === l
                         ? "border-[#1C2321] bg-[#1C2321] text-[#FAF8F3]"
                         : "border-[#C8C1B1] bg-[#FAF8F3]"
@@ -289,30 +291,32 @@ export function DetetiveStage() {
                   </button>
                 ))}
               </div>
-              <div className="flex flex-wrap items-center gap-3 text-sm">
-                {solved} de {LANDSCAPE_CASES.length} casos aprovados
+              <div className="flex w-full flex-wrap items-center justify-between gap-2 text-sm sm:w-auto sm:justify-start sm:gap-3">
+                <span className="font-mono text-xs">
+                  {solved}/{LANDSCAPE_CASES.length} aprovados
+                </span>
                 <progress
                   value={solved}
                   max={LANDSCAPE_CASES.length}
-                  className="h-2 w-32 accent-[#1E5631]"
+                  className="h-2 flex-1 accent-[#1E5631] sm:w-32 sm:flex-initial"
                 />
                 {confirmReset ? (
-                  <>
+                  <div className="flex w-full gap-2 sm:w-auto">
                     <button
                       type="button"
                       onClick={resetAll}
-                      className="border border-[#7A3F12] bg-[#7A3F12] px-3 py-2 font-mono text-[11px] uppercase text-[#FAF8F3]"
+                      className="flex-1 border border-[#7A3F12] bg-[#7A3F12] px-3 py-2 font-mono text-[11px] uppercase text-[#FAF8F3] sm:flex-initial"
                     >
                       Sim, apagar tudo
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmReset(false)}
-                      className="border border-[#C8C1B1] bg-[#FAF8F3] px-3 py-2 font-mono text-[11px] uppercase"
+                      className="flex-1 border border-[#C8C1B1] bg-[#FAF8F3] px-3 py-2 font-mono text-[11px] uppercase sm:flex-initial"
                     >
                       Cancelar
                     </button>
-                  </>
+                  </div>
                 ) : (
                   <button
                     type="button"
@@ -321,7 +325,7 @@ export function DetetiveStage() {
                       all.length === 0 &&
                       Object.keys(inferenceByCase).length === 0
                     }
-                    className="border border-[#B4652A] bg-[#FAF8F3] px-3 py-2 font-mono text-[11px] uppercase text-[#7A3F12] disabled:opacity-40"
+                    className="w-full border border-[#B4652A] bg-[#FAF8F3] px-3 py-2 font-mono text-[11px] uppercase text-[#7A3F12] disabled:opacity-40 sm:w-auto"
                   >
                     {gameOver ? "Recomeçar campanha" : "Limpar progresso"}
                   </button>
@@ -690,29 +694,39 @@ export function DetetiveStage() {
                               </p>
                             </div>
 
-                            <div className="grid grid-cols-3 gap-1.5 font-mono text-[10px] uppercase sm:w-auto">
+                            <div className="grid w-full grid-cols-3 gap-2.5 font-mono text-[10px] uppercase sm:w-auto sm:gap-2">
                               {(
                                 [
                                   ["permitido", "Permitido"],
                                   ["condicionado", "Condicionado"],
                                   ["proibido", "Proibido"],
                                 ] as const
-                              ).map(([stance, label]) => (
-                                <button
-                                  key={stance}
-                                  type="button"
-                                  onClick={() =>
-                                    setDecisionStance(decision.id, stance)
-                                  }
-                                  className={`border px-2.5 py-2 ${
-                                    currentStance === stance
-                                      ? "border-[#1E5631] bg-[#1E5631] font-bold text-[#FAF8F3]"
-                                      : "border-[#C8C1B1] bg-white text-[#1C2321]"
-                                  }`}
-                                >
-                                  {label}
-                                </button>
-                              ))}
+                              ).map(([stance, label]) => {
+                                const active = currentStance === stance;
+                                const activeClass =
+                                  stance === "proibido"
+                                    ? "border-[#7A3F12] bg-[#7A3F12] font-bold text-[#FAF8F3]"
+                                    : stance === "condicionado"
+                                    ? "border-[#B4652A] bg-[#B4652A] font-bold text-[#FAF8F3]"
+                                    : "border-[#1E5631] bg-[#1E5631] font-bold text-[#FAF8F3]";
+
+                                return (
+                                  <button
+                                    key={stance}
+                                    type="button"
+                                    onClick={() =>
+                                      setDecisionStance(decision.id, stance)
+                                    }
+                                    className={`min-h-11 border px-2 py-2.5 transition ${
+                                      active
+                                        ? activeClass
+                                        : "border-[#C8C1B1] bg-white text-[#1C2321] hover:border-[#1C2321]"
+                                    }`}
+                                  >
+                                    {label}
+                                  </button>
+                                );
+                              })}
                             </div>
                           </div>
                         );

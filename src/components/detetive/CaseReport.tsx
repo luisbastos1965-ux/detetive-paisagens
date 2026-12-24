@@ -178,7 +178,7 @@ export function CaseReport({
         );
       })}
 
-      <div className="flex flex-wrap justify-between gap-3">
+      <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
         <button
           type="button"
           onClick={onRetry}
@@ -197,7 +197,7 @@ export function CaseReport({
         <button
           type="button"
           onClick={onNext}
-          className={`${button} border-[#1E5631] bg-[#1E5631] text-[#FAF8F3]`}
+          className={`${button} col-span-2 border-[#1E5631] bg-[#1E5631] text-[#FAF8F3] sm:col-span-1 sm:ml-auto`}
         >
           Próximo caso
         </button>

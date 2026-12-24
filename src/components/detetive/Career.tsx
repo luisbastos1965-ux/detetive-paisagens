@@ -148,15 +148,35 @@ export function Career({
         <summary className="cursor-pointer font-semibold">
           Caderno de campo ({passed.length}/{LANDSCAPE_CASES.length} conceitos)
         </summary>
-        <dl className="mt-3 grid gap-3 sm:grid-cols-3">
+                <dl className="mt-3 grid gap-3 sm:grid-cols-3">
           {LANDSCAPE_CASES.map((c) => {
             const open = passed.includes(c);
+            const score = results[c.id]?.best;
             return (
-              <div key={c.id} className="border border-[#E4DFD3] p-3 text-sm">
-                <dt className="font-bold">
-                  {open ? TERMS[c.id]?.[0] : "Por descobrir"}
+              <div
+                key={c.id}
+                className={`border p-3 text-sm transition ${
+                  open
+                    ? "border-[#1E5631] bg-[#EBF2EC]"
+                    : "border-[#E4DFD3] bg-[#F4F1E8]/60 text-[#6B726D]"
+                }`}
+              >
+                <dt className="flex items-center justify-between gap-2 font-bold">
+                  <span className={open ? "text-[#1E5631]" : "text-[#1C2321]"}>
+                    {open ? TERMS[c.id]?.[0] : "Por descobrir"}
+                  </span>
+                  {open ? (
+                    <span className="border border-[#1E5631]/40 bg-[#FAF8F3] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#1E5631]">
+                      ✓ {c.code}
+                      {typeof score === "number" ? ` · ${score}` : ""}
+                    </span>
+                  ) : (
+                    <span className="font-mono text-[10px] uppercase text-[#7A807B]">
+                      {c.code}
+                    </span>
+                  )}
                 </dt>
-                <dd className="mt-1 text-[#4B534E]">
+                <dd className={`mt-1 ${open ? "text-[#1C2321]" : "text-[#6B726D]"}`}>
                   {open ? TERMS[c.id]?.[1] : `Aprova o ${c.code}.`}
                 </dd>
               </div>

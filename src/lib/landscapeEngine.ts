@@ -11,9 +11,12 @@ export const FIELD_TRIPS = 4;
 /** Erro grave: autorizar aquilo que devia ser proibido */
 export function judgeCase(landscape: LandscapeCase, inference: StudentInference) {
   const critical = landscape.decisions.find(
-    (d) => d.expectedStance === "proibido" && inference.decisionStances[d.id] === "permitido"
+    (d) =>
+      d.expectedStance === "proibido" &&
+      inference.decisionStances[d.id] === "permitido"
   );
-  const passed = !critical && evaluateLandscapeCase(landscape, inference).score >= PASS_SCORE;
+  const passed =
+    !critical && evaluateLandscapeCase(landscape, inference).score >= PASS_SCORE;
   return { passed, critical };
 }
 
@@ -29,12 +32,26 @@ export function evaluateLandscapeCase(
     .filter((c) => c.reliability === "contraditoria")
     .map((c) => c.id);
 
-  // só conta se descartar todas as contraditórias e nenhuma pista fiável
+  const openedSet = new Set(inference.openedClueIds ?? []);
+  const dismissedSet = new Set(inference.dismissedClueIds);
+
+  const openedContradictories = contradictoryIds.filter((id) =>
+    openedSet.has(id)
+  );
+  const caughtOpenedContradictories = openedContradictories.every((id) =>
+    dismissedSet.has(id)
+  );
+  const noFalseDismissals = inference.dismissedClueIds.every((id) =>
+    contradictoryIds.includes(id)
+  );
+  const hasAnyDismissedContradictory =
+    contradictoryIds.length === 0 ||
+    contradictoryIds.some((id) => dismissedSet.has(id));
+
   const contradictionCaught =
-    contradictoryIds
-      .filter((id) => inference.openedClueIds?.includes(id))
-      .every((id) => inference.dismissedClueIds.includes(id)) &&
-    inference.dismissedClueIds.every((id) => contradictoryIds.includes(id));
+    caughtOpenedContradictories &&
+    noFalseDismissals &&
+    hasAnyDismissedContradictory;
 
   let decisionsOkCount = 0;
   for (const d of landscape.decisions) {
@@ -57,16 +74,24 @@ export function evaluateLandscapeCase(
 
   const feedback: string[] = [];
   if (!lithologyOk) {
-    feedback.push("A litologia inferida não acompanha as evidências dominantes.");
+    feedback.push(
+      "A litologia inferida não acompanha as evidências dominantes."
+    );
   }
   if (!unitOk) {
-    feedback.push("Revê a relação entre a estrutura da rocha e a unidade geomorfológica.");
+    feedback.push(
+      "Revê a relação entre a estrutura da rocha e a unidade geomorfológica."
+    );
   }
   if (!regionOk) {
-    feedback.push("O enquadramento regional não bate certo com o conjunto de pistas.");
+    feedback.push(
+      "O enquadramento regional não bate certo com o conjunto de pistas."
+    );
   }
   if (!contradictionCaught) {
-    feedback.push("A triagem falhou: ficou ruído por descartar ou descartaste evidência fiável.");
+    feedback.push(
+      "A triagem falhou: ficou ruído por descartar ou descartaste evidência fiável."
+    );
   }
   if (decisionsOkCount < landscape.decisions.length) {
     feedback.push(
@@ -74,7 +99,9 @@ export function evaluateLandscapeCase(
     );
   }
   if (feedback.length === 0) {
-    feedback.push("Diagnóstico coerente: evidências, unidade e geoconservação alinhadas.");
+    feedback.push(
+      "Diagnóstico coerente: evidências, unidade e geoconservação alinhadas."
+    );
   }
 
   return {
