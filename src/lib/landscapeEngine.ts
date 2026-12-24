@@ -4,6 +4,19 @@ import type {
   StudentInference,
 } from "@/types/detetive";
 
+export const PASS_SCORE = 60;
+export const MAX_LIVES = 3;
+export const FIELD_TRIPS = 4;
+
+/** Erro grave: autorizar aquilo que devia ser proibido */
+export function judgeCase(landscape: LandscapeCase, inference: StudentInference) {
+  const critical = landscape.decisions.find(
+    (d) => d.expectedStance === "proibido" && inference.decisionStances[d.id] === "permitido"
+  );
+  const passed = !critical && evaluateLandscapeCase(landscape, inference).score >= PASS_SCORE;
+  return { passed, critical };
+}
+
 export function evaluateLandscapeCase(
   landscape: LandscapeCase,
   inference: StudentInference
@@ -16,9 +29,12 @@ export function evaluateLandscapeCase(
     .filter((c) => c.reliability === "contraditoria")
     .map((c) => c.id);
 
+  // só conta se descartar todas as contraditórias e nenhuma pista fiável
   const contradictionCaught =
-    contradictoryIds.length === 0 ||
-    contradictoryIds.every((id) => inference.dismissedClueIds.includes(id));
+    contradictoryIds
+      .filter((id) => inference.openedClueIds?.includes(id))
+      .every((id) => inference.dismissedClueIds.includes(id)) &&
+    inference.dismissedClueIds.every((id) => contradictoryIds.includes(id));
 
   let decisionsOkCount = 0;
   for (const d of landscape.decisions) {
@@ -50,7 +66,7 @@ export function evaluateLandscapeCase(
     feedback.push("O enquadramento regional não bate certo com o conjunto de pistas.");
   }
   if (!contradictionCaught) {
-    feedback.push("Ficou por sinalizar/descartar uma pista contraditória do dossiê.");
+    feedback.push("A triagem falhou: ficou ruído por descartar ou descartaste evidência fiável.");
   }
   if (decisionsOkCount < landscape.decisions.length) {
     feedback.push(

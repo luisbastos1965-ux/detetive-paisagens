@@ -52,6 +52,9 @@ export interface StudentInference {
   dismissedClueIds: string[];
   decisionStances: Record<string, "permitido" | "condicionado" | "proibido">;
   fieldNote: string;
+  notes?: Record<string, string>;
+  openedClueIds?: string[];
+  bet?: boolean;
 }
 
 export interface EvaluationResult {
